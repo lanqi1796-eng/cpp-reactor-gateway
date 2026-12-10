@@ -1,14 +1,19 @@
-# Build artifacts
+# CMake build artifacts
 /build/
-/build-asan/
+/build-*/
 /cmake-build-*/
-/CMakeFiles/
-/CMakeCache.txt
-/compile_commands.json
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+DartConfiguration.tcl
+Testing/
 
 # Standalone binaries and compiler outputs
 /server
 /server_asan
+/gateway
 /test_eventfd
 /test_pool
 /test_pool_asan
@@ -20,17 +25,33 @@
 core
 core.*
 
-# Generated load-test files (do not commit tens of MB of random data)
-/www/test.bin
-/www/test32.bin
+# Benchmark results and temporary archives
+/benchmarks/results/
+/stage5_benchmark_results.tar.gz
+/stage5_final_benchmark.tar.gz
+
+# Generated load-test files
 /www/test*.bin
 
-# Editor, OS, logs
+# Runtime logs
+/logs/
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor and IDE
 .vscode/
 .idea/
+*.swp
+*.swo
+
+# OS generated files
 .DS_Store
-*.log
-__pycache__/
+Thumbs.db
+*Zone.Identifier
 
 # Secrets
 .env
@@ -38,5 +59,3 @@ __pycache__/
 !.env.example
 *.pem
 *.key
-*:Zone.Identifier
-*:Zone.Identifier

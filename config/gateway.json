@@ -1,0 +1,116 @@
+{
+    "listen": {
+        "ip": "127.0.0.1",
+        "port": 9998
+    },
+    "timeout_seconds": 30,
+    "routes": [
+        {
+            "prefix": "/api/user",
+            "cluster": "user_service"
+        },
+        {
+            "prefix": "/api/user/admin",
+            "cluster": "admin_service"
+        },
+        {
+            "prefix": "/api/order",
+            "cluster": "order_service"
+        },
+        {
+            "prefix": "/offline",
+            "cluster": "offline_service"
+        }
+    ],
+    "clusters": [
+        {
+            "name": "user_service",
+            "strategy": "round_robin",
+            "servers": [
+                {
+                    "ip": "127.0.0.1",
+                    "port": 9001,
+                    "weight": 1
+                },
+                {
+                    "ip": "127.0.0.1",
+                    "port": 9002,
+                    "weight": 1
+                }
+            ]
+        },
+        {
+            "name": "admin_service",
+            "strategy": "round_robin",
+            "servers": [
+                {
+                    "ip": "127.0.0.1",
+                    "port": 9003
+                }
+            ]
+        },
+        {
+            "name": "order_service",
+            "strategy": "smooth_weighted_round_robin",
+            "servers": [
+                {
+                    "ip": "127.0.0.1",
+                    "port": 9004,
+                    "weight": 5
+                },
+                {
+                    "ip": "127.0.0.1",
+                    "port": 9005,
+                    "weight": 3
+                },
+                {
+                    "ip": "127.0.0.1",
+                    "port": 9006,
+                    "weight": 2
+                }
+            ]
+        },
+        {
+            "name": "offline_service",
+            "servers": [
+                {
+                    "ip": "127.0.0.1",
+                    "port": 9007,
+                    "enabled": false
+                }
+            ]
+        }
+    ],
+    "health_check": {
+        "enabled": true,
+        "interval_seconds": 5,
+        "timeout_seconds": 1,
+        "unhealthy_threshold": 3,
+        "healthy_threshold": 2
+    },
+    "timeouts": {
+        "connect_seconds": 3,
+        "request_write_seconds": 5,
+        "first_byte_seconds": 10,
+        "read_idle_seconds": 15,
+        "total_seconds": 30,
+        "downstream_write_seconds": 15
+    },
+    "rate_limit": {
+        "enabled": true,
+        "rate": 100,
+        "burst": 200
+    },
+    "access_log": {
+        "enabled": true,
+        "path": "logs/access.log"
+    },
+    "metrics": {
+        "enabled": true,
+        "port": 9090
+    },
+    "backpressure": {
+        "stream_fixed_length": true,
+        "max_stream_body_bytes": 67108864
+    }
+}

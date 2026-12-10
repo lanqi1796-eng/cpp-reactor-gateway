@@ -1,0 +1,149 @@
+Internal ctest changing into directory: /mnt/data/stage5_work/candidate-asan
+UpdateCTestConfiguration  from :/mnt/data/stage5_work/candidate-asan/DartConfiguration.tcl
+Parse Config file:/mnt/data/stage5_work/candidate-asan/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/mnt/data/stage5_work/candidate-asan/DartConfiguration.tcl
+Parse Config file:/mnt/data/stage5_work/candidate-asan/DartConfiguration.tcl
+Test project /mnt/data/stage5_work/candidate-asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: routing_test
+
+1: Test command: /mnt/data/stage5_work/candidate-asan/routing_test
+1: Working Directory: /mnt/data/stage5_work/candidate-asan
+1: Test timeout computed to be: 1500
+1: 27 routing / balancing checks passed; RR=500:500 SWRR=500:300:200
+1/8 Test #1: routing_test .....................   Passed    0.01 sec
+test 2
+    Start 2: http_parser_test
+
+2: Test command: /mnt/data/stage5_work/candidate-asan/http_parser_test
+2: Working Directory: /mnt/data/stage5_work/candidate-asan
+2: Test timeout computed to be: 1500
+2: 20 parser checks PASS
+2/8 Test #2: http_parser_test .................   Passed    0.01 sec
+test 3
+    Start 3: gateway_integration
+
+3: Test command: /opt/pyvenv/bin/python3 "/mnt/data/stage5_work/candidate/cmake/../tests/gateway_integration.py" "/mnt/data/stage5_work/candidate-asan/gateway"
+3: Working Directory: /mnt/data/stage5_work/candidate-asan
+3: Test timeout computed to be: 90
+3: [PASS] GET
+3: [PASS] POST binary body
+3: [PASS] query / Host rewrite / hop fields / Via
+3: [PASS] backend 404
+3: [PASS] backend 500
+3: [PASS] chunked decode / duplicate Set-Cookie / hop field filtering
+3: [PASS] close-delimited
+3: [PASS] HEAD
+3: [PASS] 204
+3: [PASS] 304
+3: [PASS] 103 then final response
+3: [PASS] 3 MiB binary response
+3: [PASS] truncated response -> 502
+3: [PASS] malformed response -> 502
+3: [PASS] oversized response -> 502
+3: [PASS] reset -> 502
+3: [PASS] response timeout -> 504
+3: [PASS] duplicate request CL -> 400
+3: [PASS] request TE+CL -> 400
+3: [PASS] chunked request unsupported -> 501
+3: [PASS] Expect early rejection -> 417
+3: [PASS] oversized request -> 413
+3: [PASS] unsupported method -> 405
+3: [PASS] oversized header -> 431
+3: [PASS] downstream half-close
+3: [PASS] partial downstream request EOF -> 400
+3: [PASS] 40 transactions / 8 concurrent workers
+3: [PASS] fd count returns to baseline
+3: [PASS] gateway survives all failures
+3: [PASS] graceful SIGTERM / clean sanitizer log
+3: [PASS] upstream refusal -> 502
+3: [PASS] graceful SIGTERM / clean sanitizer log
+3/8 Test #3: gateway_integration ..............   Passed    4.00 sec
+test 4
+    Start 4: routing_integration
+
+4: Test command: /opt/pyvenv/bin/python3 "/mnt/data/stage5_work/candidate/cmake/../tests/routing_integration.py" "/mnt/data/stage5_work/candidate-asan/gateway"
+4: Working Directory: /mnt/data/stage5_work/candidate-asan
+4: Test timeout computed to be: 90
+4: HTTP gateway listening on 44415, clusters 5
+4: 34 routing integration checks passed; RR=3:3, SWRR={'X': 50, 'Y': 30, 'Z': 20}
+4/8 Test #4: routing_integration ..............   Passed    3.45 sec
+test 5
+    Start 5: governance_test
+
+5: Test command: /mnt/data/stage5_work/candidate-asan/governance_test
+5: Working Directory: /mnt/data/stage5_work/candidate-asan
+5: Test timeout computed to be: 1500
+5: PASS burst limit
+5: PASS fractional refill
+5: PASS refill capped
+5: PASS failure threshold not reached
+5: PASS eject after threshold
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS skip unhealthy
+5: PASS recovery threshold not reached
+5: PASS recover after threshold
+5: PASS no available node
+5: PASS counter semantics
+5: PASS cumulative histogram
+5/8 Test #5: governance_test ..................   Passed    0.01 sec
+test 6
+    Start 6: reliability_integration
+
+6: Test command: /opt/pyvenv/bin/python3 "/mnt/data/stage5_work/candidate/cmake/../tests/reliability_integration.py" "/mnt/data/stage5_work/candidate-asan/gateway"
+6: Working Directory: /mnt/data/stage5_work/candidate-asan
+6: Test timeout computed to be: 60
+6: PASS both healthy nodes selected
+6: PASS automatic ejection
+6: PASS automatic recovery
+6: PASS first-byte timeout
+6: PASS read-idle timeout
+6: PASS 6 MiB buffered response / slow initial reader
+6: PASS 32 MiB streaming byte integrity
+6: PASS stream paused and resumed / output queue <= 1 MiB
+6: PASS truncated stream closes, no second response
+6: PASS all unavailable -> 503
+6: PASS timeout counters and histogram
+6: PASS structured access log
+6: PASS clean shutdown and sanitizer output
+6: PASS global token bucket burst and 429
+6: PASS rate-limit counter
+6: PASS clean shutdown and sanitizer output
+6/8 Test #6: reliability_integration ..........   Passed    2.94 sec
+test 7
+    Start 7: connection_fastpath_test
+
+7: Test command: /mnt/data/stage5_work/candidate-asan/connection_fastpath_test
+7: Working Directory: /mnt/data/stage5_work/candidate-asan
+7: Test timeout computed to be: 10
+7: PASS direct send and deferred completion
+7: PASS partial send, queued suffix, ordering and drained close
+7: PASS EAGAIN fallback
+7/8 Test #7: connection_fastpath_test .........   Passed    0.05 sec
+test 8
+    Start 8: capacity_integration
+
+8: Test command: /opt/pyvenv/bin/python3 "/mnt/data/stage5_work/candidate/cmake/../tests/capacity_integration.py" "/mnt/data/stage5_work/candidate-asan/gateway"
+8: Working Directory: /mnt/data/stage5_work/candidate-asan
+8: Test timeout computed to be: 20
+8: PASS configured connection capacity, rejection counter, released slot
+8: PASS invalid capacity config rejected
+8/8 Test #8: capacity_integration .............   Passed    0.96 sec
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =  11.45 sec

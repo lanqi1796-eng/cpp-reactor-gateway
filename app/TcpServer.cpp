@@ -236,8 +236,12 @@ int main()
 
 
         conn->setMessageCallback(
-            [&](Connection* conn,const std::string& message)
+            [&](Connection* conn,Buffer& buffer)
             {
+                std::string message(
+                    buffer.peek(),
+                    buffer.readableBytes()
+                );
                 //当前已经处理的字节数
                 size_t offset = 0;
 

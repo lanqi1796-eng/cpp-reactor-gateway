@@ -1,0 +1,10 @@
+{
+  "listen": {"ip":"127.0.0.1","port":19998},
+  "routes":[{"prefix":"/bench","cluster":"bench"}],
+  "clusters":[{"name":"bench","servers":[{"ip":"127.0.0.1","port":19001}]}],
+  "limits":{"max_clients":256},
+  "rate_limit":{"enabled":false},
+  "health_check":{"enabled":true},
+  "access_log":{"enabled":false},
+  "metrics":{"enabled":true,"port":19090}
+}
