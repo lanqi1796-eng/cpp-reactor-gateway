@@ -1,0 +1,74 @@
+g++ (Debian 14.2.0-19) 14.2.0
+cmake version 3.31.6
+Build configuration: Debug, ENABLE_SANITIZERS=ON
+
+[ 77%] Built target gateway_core
+[ 83%] Building CXX object CMakeFiles/gateway.dir/proxy_main.cpp.o
+[ 88%] Linking CXX executable http_parser_test
+[ 94%] Built target http_parser_test
+[100%] Linking CXX executable gateway
+[100%] Built target gateway
+
+Internal ctest changing into directory: /tmp/stage2-build
+UpdateCTestConfiguration  from :/tmp/stage2-build/DartConfiguration.tcl
+Parse Config file:/tmp/stage2-build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/stage2-build/DartConfiguration.tcl
+Parse Config file:/tmp/stage2-build/DartConfiguration.tcl
+Test project /tmp/stage2-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: http_parser_test
+
+1: Test command: /tmp/stage2-build/http_parser_test
+1: Working Directory: /tmp/stage2-build
+1: Test timeout computed to be: 1500
+1: 20 parser checks PASS
+1/2 Test #1: http_parser_test .................   Passed    0.05 sec
+test 2
+    Start 2: gateway_integration
+
+2: Test command: /opt/pyvenv/bin/python3 "/mnt/data/reactor_gateway_stage2/tests/gateway_integration.py" "/tmp/stage2-build/gateway"
+2: Working Directory: /tmp/stage2-build
+2: Test timeout computed to be: 60
+2: [PASS] GET
+2: [PASS] POST binary body
+2: [PASS] query / Host rewrite / hop fields / Via
+2: [PASS] backend 404
+2: [PASS] backend 500
+2: [PASS] chunked decode / duplicate Set-Cookie / hop field filtering
+2: [PASS] close-delimited
+2: [PASS] HEAD
+2: [PASS] 204
+2: [PASS] 304
+2: [PASS] 103 then final response
+2: [PASS] 3 MiB binary response
+2: [PASS] truncated response -> 502
+2: [PASS] malformed response -> 502
+2: [PASS] oversized response -> 502
+2: [PASS] reset -> 502
+2: [PASS] response timeout -> 504
+2: [PASS] duplicate request CL -> 400
+2: [PASS] request TE+CL -> 400
+2: [PASS] chunked request unsupported -> 501
+2: [PASS] Expect early rejection -> 417
+2: [PASS] oversized request -> 413
+2: [PASS] unsupported method -> 405
+2: [PASS] oversized header -> 431
+2: [PASS] downstream half-close
+2: [PASS] partial downstream request EOF -> 400
+2: [PASS] 40 transactions / 8 concurrent workers
+2: [PASS] fd count returns to baseline
+2: [PASS] gateway survives all failures
+2: [PASS] graceful SIGTERM / clean sanitizer log
+2: [PASS] upstream refusal -> 502
+2: [PASS] graceful SIGTERM / clean sanitizer log
+2/2 Test #2: gateway_integration ..............   Passed    4.90 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   4.97 sec

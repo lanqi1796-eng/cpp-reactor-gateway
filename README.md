@@ -1,102 +1,70 @@
-# C++ Reactor HTTP Server
+# Reactor HTTP Gateway
 
-A learning-oriented HTTP/1.1 server implemented in **C++17** on Linux, using **epoll (level-triggered), non-blocking TCP sockets, a pthread worker pool, and eventfd-based cross-thread notifications**.
+基于 C++17、Linux epoll 和非阻塞 Socket 的 HTTP/1.1 反向代理与服务网关。项目从 Reactor 网络库逐步扩展到路由、负载均衡、治理与性能测试，采用 JSON 配置和 CMake 构建。
 
-> **Status: v0.1.0 (learning project / MVP).** Functionality demonstrated locally; not production-hardened. No unsupported high-concurrency or QPS claims are made.
+## 功能与边界
 
-## Architecture
+- 非阻塞上游连接、HTTP 请求/响应解析、GET/POST/HEAD 转发。
+- 最长前缀路由、多上游集群、RR 和 SWRR 负载均衡。
+- TCP 主动健康检查、阈值摘除及恢复；连接、首字节、空闲及事务超时。
+- 全局令牌桶、结构化访问日志、Prometheus 文本格式指标（本地管理端口）。
+- 定长大响应流式背压；已验证 32 MiB 数据完整性及 1 MiB 下游待发送队列限制。
+- 第五阶段：非阻塞直接发送优化、可配置连接容量及拒绝计数、可重复的压测与资源采集。
 
-```text
-Client TCP connections
-        |
-        v
-EventLoop (epoll LT, single I/O thread)
-   |       |          |
- Channel  Connection  eventfd <--- queueInLoop() <--- worker threads
-              |                                      ^
-      input/output buffers                           |
-              |                                      |
-      HttpRequest / HttpResponse ---------> ThreadPool (POST /echo)
-              |
-      StaticFileHandler (GET)
-              |
-             www/
-```
+当前为单 Reactor、单连接单事务 HTTP 网关，不支持 HTTP Keep-Alive / 上游连接池、TLS、HTTP/2、多 Reactor 调度、HTTP 健康检查、Chunked/EOF 流式代理。不是生产就绪网关。内存上限指应用层待发送队列，不是总 RSS。
 
-**Thread ownership:** Worker threads execute business logic only. Socket I/O, Channel registration, and Connection output buffers are managed by the EventLoop thread. Completed business results return through `queueInLoop()` and `eventfd`; `weak_ptr<Connection>` avoids writing to a reused file descriptor after disconnection.
-
-## Features
-
-- HTTP/1.1 GET and POST (`POST /echo`)
-- Static files: HTML, CSS, JS, and binary files
-- Content-Length, basic error responses, keep-alive and close-after-write
-- Non-blocking client sockets and partial-write handling using outputBuffer + EPOLLOUT
-- Worker pool for asynchronous `/echo` processing; eventfd for returning results to EventLoop
-- Connection lifetime managed with smart pointers
-
-## Build
-
-Requirements: Linux or WSL2, GCC with C++17 support, CMake, pthread.
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build -j
-./build/server
-```
-
-Run from the **project root directory**, because the current static-file root is `./www`.
-
-## Smoke tests
-
-In another terminal:
-
-```bash
-python3 tests/smoke_test.py
-curl -v http://127.0.0.1:9999/
-curl -v -d 'hello=world' http://127.0.0.1:9999/echo
-```
-
-Binary integrity (create temporary fixture locally, do not commit it):
-
-```bash
-dd if=/dev/urandom of=www/test32.bin bs=1M count=32
-curl -fsS -o /tmp/test32.bin http://127.0.0.1:9999/test32.bin
-cmp www/test32.bin /tmp/test32.bin
-```
-
-Sanitizer build:
-
-```bash
-cmake -S . -B build-asan -DENABLE_SANITIZERS=ON
-cmake --build build-asan -j
-./build-asan/server
-```
-
-## Current limits / roadmap
-
-- Fixed worker pool; no dynamic scaling yet
-- No idle timeout / timerfd (planned)
-- Synchronous static-file disk reads; no sendfile/mmap yet
-- Per-connection output-buffer backpressure and full shutdown sequencing need hardening
-- No TLS, chunked request support, or production HTTP protocol compliance guarantee
-- Benchmark results (QPS, tail latency, CPU/memory) not yet published
-
-## Project layout
+## 架构与目录
 
 ```text
-TcpServer.cpp             Server entry and routing
-EventLoop.{h,cpp}         epoll loop, eventfd, queued callbacks
-Channel.{h,cpp}           fd event dispatch
-Connection.{h,cpp}        TCP I/O, buffers, close-after-write
-HttpRequest.{h,cpp}       HTTP parser
-HttpResponse.{h,cpp}      HTTP serializer
-StaticFileHandler.{h,cpp} Static asset handling
-ThreadPool.h/.tpp         Worker-pool implementation
-TaskQueue.h/.tpp          Task queue
-wrap.{h,cpp}             Socket wrappers
-www/                     Website assets
+app/                  网关入口（本地完整项目还可保留 TcpServer.cpp）
+src/net/              Reactor、TCP、Buffer、TimerQueue
+src/http/             HTTP 协议解析
+src/gateway/          路由、集群、代理事务、治理
+src/base/ src/proxy/  本地完整项目的基础工具与 TCP 代理（独立网关包不含）
+cmake/                编译模块
+config/               运行配置、独立压测配置
+tests/                单元/集成/回归测试
+benchmarks/           负载生成、后端、资源采集、报告
+docs/                 架构、性能报告、历史记录
 ```
 
-## Notes
+[架构图与生命周期](docs/ARCHITECTURE.md) · [性能测试指南](docs/STAGE5_BENCHMARK_GUIDE.md) · [测试记录](docs/STAGE5_SANITIZER_TEST_RESULTS.txt) · [性能报告](docs/STAGE5_PERFORMANCE_REPORT.md)
 
-The project is intentionally iterative. Release v0.1.0 focuses on understanding and validating the Reactor event loop, asynchronous task handoff, and safe connection ownership. See repository commits for later improvements.
+## WSL Ubuntu 快速运行
+
+```bash
+sudo apt update
+sudo apt install build-essential cmake pkg-config libjson-c-dev python3 wrk
+cmake -S . -B build-stage5-asan -DBUILD_LEGACY_SERVER=OFF -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITIZERS=ON
+cmake --build build-stage5-asan -j4
+ctest --test-dir build-stage5-asan --output-on-failure
+```
+
+运行网关（在项目根目录启动）：
+
+```bash
+# 终端 A
+python3 tests/routing_demo_backend.py
+# 终端 B
+./build-stage5-asan/gateway --config config/gateway.json
+# 终端 C
+curl -i http://127.0.0.1:9998/api/user
+curl -s http://127.0.0.1:9090/metrics
+tail -n 5 logs/access.log
+```
+
+原正常配置保留第四阶段限流设置和 64 连接默认上限。新增可选 `"limits":{"max_clients":256}`，合法范围 1～4096，需按机器 fd/内存预算设置，超限 TCP 连接关闭并计入 `gateway_connections_rejected_total`；并非返回 HTTP 503。正常请求超时/限流逻辑不变。提高上限可能提高内存压力，不等同于提高吞吐量。
+
+## 性能基准
+
+```bash
+cmake -S . -B build-stage5-release -DBUILD_LEGACY_SERVER=OFF -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DENABLE_SANITIZERS=OFF
+cmake --build build-stage5-release --target gateway -j4
+python3 benchmarks/run.py --gateway build-stage5-release/gateway --max-clients 256 --connections 16 64 128 256 --duration 15 --warmup 3 --repeats 3
+```
+
+脚本使用独立回环端口、临时配置和固定 1 KiB 响应；仅在压测中关闭限流，默认不写访问日志，保留健康检查和指标。输出 `summary.csv`、`REPORT.md`、`environment.json`、每轮原始工具结果、资源采样及指标快照。使用 `--access-log` 比较日志开销；`--baseline-gateway` 比较第四阶段 Release 二进制。不要将错误请求吞吐、Debug/Sanitizer 或 ApacheBench 数字包装为 wrk 实测 QPS。
+
+## 验证记录
+
+第四阶段用户 WSL：6/6 CTest 通过（8.74 s）。第五阶段独立测试环境：8/8 CTest 通过（含直接发送、部分写入、EAGAIN 和连接容量）。实际 WSL 第五阶段性能数据仍待采集。性能报告明确区分临时环境的短程 ApacheBench 对照与正式 wrk 数据。
